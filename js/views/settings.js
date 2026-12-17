@@ -52,7 +52,7 @@ route('/settings', () => {
   });
 });
 
-export const APP_VERSION = '2026.12.17-3';
+export const APP_VERSION = '2026.12.17-4';
 
 // Programfájlok újratöltése: a gyorsítótár törlése (az adatok az IndexedDB-ben maradnak)
 async function forceUpdate() {

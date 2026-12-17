@@ -31,10 +31,10 @@ route('/', () => {
 
   const body = h('div', null,
     checkinCard,
+    symptomButtons(t) ? section(['Tünetek', h('button', { class: 'link', onclick: () => go('/symptoms') }, 'Részletek')], symptomButtons(t)) : null,
     section('Szokások', habits.length ? habitGroups(habits, t, ctx) : card(empty('Még nincs szokás. Vegyél fel egyet a Szokások fülön.'))),
     section(['Mai teendők', h('button', { class: 'link', onclick: () => go('/projects/view/today') }, 'Mind')],
       tasks.length ? h('div', { class: 'list' }, tasks.map((x) => taskRow(x, { showProject: true }))) : card(empty('Nincs mára vagy lejárt határidejű teendő.'))),
-    symptomButtons(t) ? section(['Tünetek', h('button', { class: 'link', onclick: () => go('/symptoms') }, 'Részletek')], symptomButtons(t)) : null,
     section('Napló',
       h('div', { class: 'list' },
         h('button', { class: 'row', onclick: () => go('/feelings') }, h('span', null, '💭'), h('span', { class: 'grow' }, 'Érzetnapló'), h('span', { class: 'meta' }, todayFeelings ? `ma ${todayFeelings}` : ''), h('span', { class: 'chev-r' }, '›')),
