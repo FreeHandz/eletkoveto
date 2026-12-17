@@ -44,10 +44,27 @@ route('/settings', () => {
         h('button', { class: 'row', onclick: async () => {
           if (await confirmDialog('Törlöd az összes mintaadatot? A saját bejegyzéseid megmaradnak.')) { deleteSample(); toast('Mintaadatok törölve'); }
         } }, h('span', null, '🗑'), h('span', { class: 'grow', style: { color: 'var(--red)' } }, 'Mintaadatok törlése')))),
-      h('p', { class: 'hint center', style: { marginTop: '24px' } }, `Életkövető · webapp · adatséma v${SCHEMA_VERSION}`),
+      section('Alkalmazás', h('div', { class: 'list' },
+        h('button', { class: 'row', onclick: forceUpdate }, h('span', null, '🔄'), h('span', { class: 'grow' }, 'Frissítés keresése'), h('span', { class: 'meta' }, APP_VERSION)))),
+      h('p', { class: 'hint' }, 'Letölti az app legfrissebb változatát. Az adataid megmaradnak.'),
+      h('p', { class: 'hint center', style: { marginTop: '24px' } }, `Életkövető · ${APP_VERSION} · adatséma v${SCHEMA_VERSION}`),
     ],
   });
 });
+
+export const APP_VERSION = '2026.12.17-3';
+
+// Programfájlok újratöltése: a gyorsítótár törlése (az adatok az IndexedDB-ben maradnak)
+async function forceUpdate() {
+  toast('Frissítés…');
+  try {
+    const regs = (await navigator.serviceWorker?.getRegistrations?.()) || [];
+    await Promise.all(regs.map((r) => r.unregister()));
+    const keys = (await caches?.keys?.()) || [];
+    await Promise.all(keys.map((k) => caches.delete(k)));
+  } catch (e) { console.warn(e); }
+  location.replace(location.pathname + '?v=' + Date.now() + '#/settings');
+}
 
 // Tárhely-információ (aszinkron)
 async function storageInfo() {

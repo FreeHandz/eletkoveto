@@ -1,5 +1,5 @@
 // Offline működés: hálózat először (3 mp időkorláttal), különben a gyorsítótárból. Így online mindig a legfrissebb verzió töltődik be.
-const VERSION = 'eletkoveto-v4';
+const VERSION = 'eletkoveto-v5';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/util.js', './js/store.js', './js/calc.js', './js/data.js', './js/ui.js', './js/charts.js', './js/musclemap.js', './js/sample.js',
