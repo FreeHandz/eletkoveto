@@ -37,7 +37,7 @@ export function generateSample(days = 60) {
     const run = runExercise();
     const allSets = [];
 
-    let drankYesterday = 0, trainedYesterday = false, weight = 82;
+    let drankYesterday = 0, trainedYesterday = false, smokedYesterday = false, weight = 82;
     for (let i = 0; i <= days; i++) {
       const k = addDays(start, i);
       const wd = weekdayIdx(k);
@@ -102,24 +102,32 @@ export function generateSample(days = 60) {
       }
       // Mentes
       if (alco && drinks) s.avoidEvents.push(mk({ itemId: alco.id, timestamp: at(k, 20, Math.floor(rnd(0, 59))), amount: drinks, note: '', contextIds: [ctx.find((x) => s.contexts.find((c) => c.id === x)?.name === 'barátok')].filter(Boolean), sample: true }));
-      if (smoke && chance(drinks ? 0.6 : 0.06)) s.avoidEvents.push(mk({ itemId: smoke.id, timestamp: at(k, 21, Math.floor(rnd(0, 59))), amount: 1, note: '', contextIds: [], sample: true }));
+      const smoked = smoke && chance(drinks ? 0.6 : 0.06);
+      if (smoked) s.avoidEvents.push(mk({ itemId: smoke.id, timestamp: at(k, 21, Math.floor(rnd(0, 59))), amount: 1, note: '', contextIds: [], sample: true }));
+      // Tünetek: reflux inkább ivás után másnap, köhögés dohányzás után, sóvárgás stresszes napokon
+      const sym = (n) => s.symptoms.find((x) => x.name === n);
+      const addSym = (n, p, hour) => { const x = sym(n); if (x && chance(p)) s.symptomEvents.push(mk({ symptomId: x.id, timestamp: at(k, hour, Math.floor(rnd(0, 59))), intensity: r15(3 + gauss()), note: '', contextIds: [], sample: true })); };
+      addSym('Reflux', drankYesterday ? 0.65 : 0.12, 8);
+      addSym('Sóvárgás cigi után', stress >= 4 ? 0.7 : 0.15, 16);
+      addSym('Erős köhögés', smokedYesterday ? 0.6 : 0.1, 7);
       // Teendők
       const nT = Math.floor(rnd(0, 4));
       for (let j = 0; j < nT; j++) s.tasks.push(mk({ title: `Minta teendő ${i}-${j}`, note: '', projectId: chance(0.6) ? proj.id : null, dueDate: k, reminderAt: null, priority: ['high', 'medium', 'low'][j % 3], recurrence: 'none', isDone: true, doneAt: at(k, 15), sortOrder: 0, subtasks: [], sample: true }));
       if (wd === 6) { weight += gauss() * 0.4 - 0.08; s.bodyMeasurements.push(mk({ date: k, weightKg: Math.round(weight * 10) / 10, waistCm: Math.round((86 + (weight - 82) * 0.8) * 10) / 10, sample: true })); }
 
-      drankYesterday = drinks; trainedYesterday = trained;
+      drankYesterday = drinks; trainedYesterday = trained; smokedYesterday = smoked;
     }
     for (let j = 0; j < 4; j++) s.tasks.push(mk({ title: `Nyitott minta teendő ${j + 1}`, note: '', projectId: proj.id, dueDate: addDays(t, j - 1), reminderAt: null, priority: ['high', 'medium', 'low', 'medium'][j], recurrence: 'none', isDone: false, doneAt: null, sortOrder: j, subtasks: [], sample: true }));
     // A követési kezdőpont a mintaadat eleje legyen
     for (const a of s.avoidItems) if (a.createdAt > created) a.createdAt = created;
+    for (const a of s.symptoms) if (a.createdAt > created) a.createdAt = created;
   });
 }
 
 export function deleteSample() {
   mutate((s) => {
     const habitIds = new Set(s.habits.filter((x) => x.sample).map((x) => x.id));
-    for (const k of ['checkins', 'habits', 'workouts', 'bodyMeasurements', 'projects', 'tasks', 'feelings', 'avoidEvents']) s[k] = s[k].filter((x) => !x.sample);
+    for (const k of ['checkins', 'habits', 'workouts', 'bodyMeasurements', 'projects', 'tasks', 'feelings', 'avoidEvents', 'symptomEvents']) s[k] = s[k].filter((x) => !x.sample);
     s.habitLogs = s.habitLogs.filter((l) => !l.sample && !habitIds.has(l.habitId));
     if (s.ui.activeWorkoutId && !s.workouts.some((w) => w.id === s.ui.activeWorkoutId)) s.ui.activeWorkoutId = null;
   });

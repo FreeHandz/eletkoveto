@@ -1,6 +1,6 @@
 # Életkövető – webapp (PWA)
 
-Saját használatra készült, offline életkövető: esti check-in, szokások, edzéskövető, projektek és teendők, érzetnapló, dohányzás és alkohol követése (Mentes), valamint statisztikák az összefüggésekkel.
+Saját használatra készült, offline életkövető: esti check-in, szokások, edzéskövető, projektek és teendők, érzetnapló, dohányzás és alkohol követése (Mentes), figyelt tünetek és események (pl. köhögés, reflux, sóvárgás) okainak keresése, valamint statisztikák az összefüggésekkel.
 
 A natív iOS-app helyett **webappként** épült: a Safariból a kezdőképernyőre tehető, és ott önálló appként, teljes képernyőn fut. Nem kell hozzá Mac, Xcode vagy Apple fejlesztői fiók.
 

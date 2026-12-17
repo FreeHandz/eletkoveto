@@ -5,6 +5,7 @@ import { checkinFor, habitsForDay, habitCtx, tasksDueToday } from '../data.js';
 import { habitGroups } from './habits.js';
 import { taskRow } from './projects.js';
 import { openFeelingSheet } from './feelings.js';
+import { symptomButtons } from './symptoms.js';
 
 route('/', () => {
   const t = todayKey();
@@ -33,9 +34,11 @@ route('/', () => {
     section('Szokások', habits.length ? habitGroups(habits, t, ctx) : card(empty('Még nincs szokás. Vegyél fel egyet a Szokások fülön.'))),
     section(['Mai teendők', h('button', { class: 'link', onclick: () => go('/projects/view/today') }, 'Mind')],
       tasks.length ? h('div', { class: 'list' }, tasks.map((x) => taskRow(x, { showProject: true }))) : card(empty('Nincs mára vagy lejárt határidejű teendő.'))),
+    symptomButtons(t) ? section(['Tünetek', h('button', { class: 'link', onclick: () => go('/symptoms') }, 'Részletek')], symptomButtons(t)) : null,
     section('Napló',
       h('div', { class: 'list' },
         h('button', { class: 'row', onclick: () => go('/feelings') }, h('span', null, '💭'), h('span', { class: 'grow' }, 'Érzetnapló'), h('span', { class: 'meta' }, todayFeelings ? `ma ${todayFeelings}` : ''), h('span', { class: 'chev-r' }, '›')),
+        h('button', { class: 'row', onclick: () => go('/symptoms') }, h('span', null, '🩺'), h('span', { class: 'grow' }, 'Tünetnapló és összefüggések'), h('span', { class: 'chev-r' }, '›')),
         h('button', { class: 'row', onclick: () => go('/checkins') }, h('span', null, '📅'), h('span', { class: 'grow' }, 'Korábbi check-inek'), h('span', { class: 'chev-r' }, '›')),
       )),
   );

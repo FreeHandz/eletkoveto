@@ -8,6 +8,7 @@ import { sleepRhythmCharts } from './habits.js';
 import { tasksPerWeekChart } from './projects.js';
 import { METRICS } from './checkin.js';
 import { fmtSet } from './workout.js';
+import { symptomWeekly } from './symptoms.js';
 
 const st = { period: '30', from: addDays(todayKey(), -29), to: todayKey(), module: 'insights', cx: null, cy: null, lag: '0' };
 
@@ -22,6 +23,7 @@ const fmtVal = (v, x) => (x.type === 'bool' ? Math.round(v * 100) + '%' : num(v,
 
 // Igen/nem változók mondatrésze
 function yesPhrase(x) {
+  if (x.yes) return x.yes;
   if (x.key.startsWith('habit:')) return `teljesült a(z) „${x.label}” szokás`;
   if (x.key === 'trained') return 'edzettél vagy futottál';
   if (x.key === 'sleepOnTarget') return 'a lefekvés és az ébredés is a célsávon belül volt';
@@ -65,7 +67,7 @@ function pairChart(x, y, a) {
 route('/stats', () => {
   const [from, to] = range();
   const days = dayRange(from, to);
-  const mods = [['insights', 'Összefüggések'], ['checkin', 'Check-in'], ['habits', 'Szokások'], ['workout', 'Edzés'], ['feelings', 'Érzetek'], ['avoid', 'Mentes'], ['tasks', 'Teendők']];
+  const mods = [['insights', 'Összefüggések'], ['checkin', 'Check-in'], ['habits', 'Szokások'], ['workout', 'Edzés'], ['feelings', 'Érzetek'], ['avoid', 'Mentes'], ['symptoms', 'Tünetek'], ['tasks', 'Teendők']];
 
   const periodCtl = h('div', null,
     segmented([['7', '7 nap'], ['30', '30 nap'], ['90', '90 nap'], ['custom', 'Egyéni']], st.period, (v) => { st.period = v; rerender(); }),
@@ -78,7 +80,7 @@ route('/stats', () => {
 
   let body;
   try {
-    body = ({ insights, checkin, habits, workout, feelings, avoid, tasks })[st.module](from, to, days);
+    body = ({ insights, checkin, habits, workout, feelings, avoid, symptoms, tasks })[st.module](from, to, days);
   } catch (e) { console.error(e); body = card(empty('Hiba a számításban: ' + e.message)); }
 
   return page({ title: 'Statisztika', backTo: '/', body: [periodCtl, modCtl, body] });
@@ -229,6 +231,11 @@ function avoid(from, to) {
     return section(`${it.icon} ${it.name} · mentes napok: ${free}/${span.length} (${span.length ? Math.round((free / span.length) * 100) : 0}%)`,
       card(barChart({ bars: weeks.map((w) => ({ label: w.slice(5).replace('-', '.'), value: evs.filter((e) => { const k = dayKey(new Date(e.timestamp)); return k >= w && k < addDays(w, 7); }).length, color: 'var(--orange)' })), height: 120 })));
   }));
+}
+
+// ---------------- Tünetek ----------------
+function symptoms(from, to) {
+  return symptomWeekly(from, to);
 }
 
 // ---------------- Teendők ----------------

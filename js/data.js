@@ -279,6 +279,26 @@ export function logAvoid(item, data = {}) {
   });
 }
 
+// ================= Tünetek / figyelt események =================
+export const activeSymptoms = () => state.symptoms.filter((x) => x.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+export const symptomEventsFor = (id) => state.symptomEvents.filter((e) => e.symptomId === id).sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1));
+export function saveSymptomEvent(ev, sym, d) {
+  return mutate((s) => {
+    const old = new Set(ev?.contextIds || []);
+    for (const c of s.contexts) { const was = old.has(c.id), now = d.contextIds.includes(c.id); if (was !== now) c.usageCount = Math.max(0, c.usageCount + (now ? 1 : -1)); }
+    if (ev) { Object.assign(touch(ev), d); return ev; }
+    const e = mk({ symptomId: sym.id, ...d });
+    s.symptomEvents.push(e);
+    return e;
+  });
+}
+export function deleteSymptomEvent(ev) {
+  mutate((s) => {
+    for (const c of s.contexts) if ((ev.contextIds || []).includes(c.id)) c.usageCount = Math.max(0, c.usageCount - 1);
+    s.symptomEvents = s.symptomEvents.filter((x) => x.id !== ev.id);
+  });
+}
+
 // ================= Napi változók a statisztikához =================
 export function dailyVariables(from, to) {
   const vars = [];
@@ -357,6 +377,15 @@ export function dailyVariables(from, to) {
     for (const k of days) if (k >= since || cnt.size) v.values.set(k, cnt.get(k) || 0);
   }
 
+  // Tünetek: volt-e aznap (igen/nem)
+  for (const sy of state.symptoms) {
+    const v = add('sym:' + sy.id, sy.name.toLowerCase(), 'bool', 'sym:' + sy.id);
+    v.yes = `volt „${sy.name.toLowerCase()}”`;
+    const since = dayKey(new Date(sy.createdAt));
+    const hit = new Set(state.symptomEvents.filter((e) => e.symptomId === sy.id).map((e) => dayKey(new Date(e.timestamp))));
+    for (const k of days) if (k >= since || hit.size) v.values.set(k, hit.has(k) ? 1 : 0);
+  }
+
   const tasksDone = add('tasksDone', 'elvégzett teendők', 'num', 'tasks');
   const tcnt = new Map();
   for (const t of state.tasks) if (t.isDone && t.doneAt) { const k = dayKey(new Date(t.doneAt)); tcnt.set(k, (tcnt.get(k) || 0) + 1); }
@@ -374,6 +403,7 @@ export function earliestDataDay() {
   state.workouts.forEach((w) => upd(dayKey(new Date(w.startedAt))));
   state.feelings.forEach((f) => upd(dayKey(new Date(f.timestamp))));
   state.avoidEvents.forEach((a) => upd(dayKey(new Date(a.timestamp))));
+  state.symptomEvents.forEach((a) => upd(dayKey(new Date(a.timestamp))));
   state.tasks.forEach((t) => t.doneAt && upd(dayKey(new Date(t.doneAt))));
   return e;
 }

@@ -1,10 +1,10 @@
 // Offline működés: hálózat először (3 mp időkorláttal), különben a gyorsítótárból. Így online mindig a legfrissebb verzió töltődik be.
-const VERSION = 'eletkoveto-v2';
+const VERSION = 'eletkoveto-v3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/util.js', './js/store.js', './js/calc.js', './js/data.js', './js/ui.js', './js/charts.js', './js/musclemap.js', './js/sample.js',
   './js/views/today.js', './js/views/checkin.js', './js/views/habits.js', './js/views/workout.js', './js/views/projects.js',
-  './js/views/feelings.js', './js/views/avoid.js', './js/views/stats.js', './js/views/settings.js',
+  './js/views/feelings.js', './js/views/avoid.js', './js/views/symptoms.js', './js/views/stats.js', './js/views/settings.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 self.addEventListener('install', (e) => {

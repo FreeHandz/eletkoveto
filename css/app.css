@@ -343,3 +343,12 @@ svg.mm .m.secondary { fill: var(--orange); opacity: .8; }
 .ci-rate .rate { min-height: 42px; }
 .ci-texts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .checkin .cal-nav { margin: 0 0 2px; }
+
+/* Tünetek */
+.sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.sym-btn { position: relative; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px; border-radius: 14px; background: var(--bg2); text-align: left; font-size: .95rem; line-height: 1.2; }
+.sym-btn:active { background: var(--fill2); }
+.sym-btn .sym-ico { font-size: 1.35rem; }
+.sym-btn .sym-name { flex: 1; }
+.sym-btn .sym-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--red); color: #fff; font-size: .8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.sym-btn.has { box-shadow: inset 0 0 0 1.5px var(--red); }

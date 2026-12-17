@@ -11,6 +11,7 @@ import './views/workout.js';
 import './views/projects.js';
 import './views/feelings.js';
 import './views/avoid.js';
+import './views/symptoms.js';
 import './views/stats.js';
 import './views/settings.js';
 

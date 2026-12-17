@@ -35,6 +35,8 @@ export function emptyState() {
     contexts: [],
     avoidItems: [],
     avoidEvents: [],
+    symptoms: [],        // figyelt tünetek / események
+    symptomEvents: [],   // { symptomId, timestamp, intensity 1–5, note, contextIds }
     settings: defaultSettings(),
     ui: { activeWorkoutId: null, rest: null },
   };
@@ -96,6 +98,12 @@ const EXERCISES = [
   ['Futás', 'quads', ['hamstrings', 'calves', 'glutes'], 'bodyweight', 'distanceTime', 0, 2.5, 'Laza váll, rövid, gyakori lépések.'],
 ];
 
+export const defaultSymptoms = () => [
+  mk({ name: 'Erős köhögés', icon: '🤧', sortOrder: 0, isActive: true }),
+  mk({ name: 'Reflux', icon: '🔥', sortOrder: 1, isActive: true }),
+  mk({ name: 'Sóvárgás cigi után', icon: '🚬', sortOrder: 2, isActive: true }),
+];
+
 export function seed(s) {
   s.emotions = EMOTIONS.map(([name, valence]) => mk({ name, valence, usageCount: 0 }));
   s.sensations = SENSATIONS.map((name) => mk({ name, usageCount: 0 }));
@@ -104,6 +112,7 @@ export function seed(s) {
     mk({ name: 'Dohányzás', icon: '🚬', unit: 'szál', sortOrder: 0, isActive: true }),
     mk({ name: 'Alkohol', icon: '🍺', unit: 'ital', sortOrder: 1, isActive: true }),
   ];
+  s.symptoms = defaultSymptoms();
   s.exercises = EXERCISES.map(([name, muscleGroup, secondaryMuscles, equipment, measureType, defaultRestSeconds, weightStep, tips]) =>
     mk({ name, muscleGroup, secondaryMuscles, equipment, measureType, defaultRestSeconds, weightStep, tips, userMedia: null, isArchived: false, builtin: true }));
   return s;
@@ -160,9 +169,11 @@ export async function load() {
 // Hiányzó kulcsok pótlása régebbi mentésekhez
 export function migrate(s) {
   const base = emptyState();
+  const hadSymptoms = s.symptoms != null;
   for (const k of Object.keys(base)) if (s[k] == null) s[k] = base[k];
   s.settings = { ...defaultSettings(), ...s.settings };
   s.ui = { ...base.ui, ...s.ui };
+  if (!hadSymptoms) s.symptoms = defaultSymptoms();
   s.schemaVersion = SCHEMA_VERSION;
   return s;
 }

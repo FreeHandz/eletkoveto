@@ -27,7 +27,8 @@ route('/settings', () => {
         rowBtn('💭', 'Érzelmek', '/settings/list/emotions', String(state.emotions.length)),
         rowBtn('🫀', 'Testi érzetek', '/settings/list/sensations', String(state.sensations.length)),
         rowBtn('🏷', 'Helyzetek', '/settings/list/contexts', String(state.contexts.length)),
-        rowBtn('🌿', 'Mentes – követett tételek', '/settings/avoid', String(state.avoidItems.filter((a) => a.isActive).length)))),
+        rowBtn('🌿', 'Mentes – követett tételek', '/settings/avoid', String(state.avoidItems.filter((a) => a.isActive).length)),
+        rowBtn('🩺', 'Figyelt tünetek', '/settings/symptoms', String(state.symptoms.filter((a) => a.isActive).length)))),
       section('Mentés és visszaállítás', h('div', { class: 'list' },
         h('button', { class: 'row', onclick: exportJson }, h('span', null, '⬆️'), h('span', { class: 'grow' }, 'Teljes export (JSON)')),
         h('button', { class: 'row', onclick: () => go('/settings/csv') }, h('span', null, '📄'), h('span', { class: 'grow' }, 'Export modulonként (CSV)'), h('span', { class: 'chev-r' }, '›')),
@@ -85,7 +86,7 @@ route('/settings/list/:kind', ({ kind }) => {
               s[kind] = s[kind].filter((x) => x.id !== it.id);
               const f = kind === 'emotions' ? 'emotionIds' : kind === 'sensations' ? 'sensationIds' : 'contextIds';
               s.feelings.forEach((e) => { e[f] = e[f].filter((x) => x !== it.id); });
-              if (kind === 'contexts') s.avoidEvents.forEach((e) => { e.contextIds = (e.contextIds || []).filter((x) => x !== it.id); });
+              if (kind === 'contexts') [...s.avoidEvents, ...s.symptomEvents].forEach((e) => { e.contextIds = (e.contextIds || []).filter((x) => x !== it.id); });
             });
           }
         } }, '✕')))),
@@ -109,6 +110,23 @@ route('/settings/avoid', () => page({
     } }, `${it.icon} ${it.name}`, h('span', { class: 'small muted' }, ` (${it.unit})`)),
     toggle(it.isActive, (v) => mutate(() => { touch(it).isActive = v; }), 'Aktív')))),
   h('p', { class: 'hint' }, 'A kikapcsolt tétel eltűnik a Mentes fülről, de az előzményei megmaradnak.')],
+}));
+
+route('/settings/symptoms', () => page({
+  title: 'Figyelt tünetek', backTo: '/settings',
+  actions: [h('button', { class: 'link', onclick: async () => {
+    const name = await promptDialog('Új tünet vagy esemény (pl. fejfájás)', { inputmode: 'text' });
+    if (!name?.trim()) return;
+    const icon = (await promptDialog('Ikon (egy emoji, elhagyható)', { inputmode: 'text', value: '🩺' }))?.trim() || '🩺';
+    mutate((s) => s.symptoms.push(mk({ name: name.trim(), icon, sortOrder: s.symptoms.length, isActive: true })));
+  } }, 'Új')],
+  body: [h('div', { class: 'list' }, state.symptoms.slice().sort((a, b) => a.sortOrder - b.sortOrder).map((it) => h('div', { class: 'form-row' },
+    h('button', { class: 'lbl', style: { textAlign: 'left', minHeight: '40px' }, onclick: async () => {
+      const n = await promptDialog('Átnevezés', { value: it.name, inputmode: 'text' });
+      if (n?.trim()) mutate(() => { touch(it).name = n.trim(); });
+    } }, `${it.icon} ${it.name}`),
+    toggle(it.isActive, (v) => mutate(() => { touch(it).isActive = v; }), 'Aktív')))),
+  h('p', { class: 'hint' }, 'Bármit felvehetsz, aminek az okát keresed: tünetet, panaszt vagy eseményt. A kikapcsolt tétel eltűnik a Ma képernyőről, de az előzményei megmaradnak.')],
 }));
 
 // ================= Export / import =================
@@ -171,6 +189,8 @@ const CSV = {
     .concat(state.tasks.map((t) => [t.title, byId('projects', t.projectId)?.name || 'Beérkezettek', t.dueDate, t.priority, t.recurrence, t.isDone ? 'igen' : 'nem', t.doneAt ? dayKey(new Date(t.doneAt)) : '', t.note]))],
   feelings: ['Érzetek', () => [['időpont', 'érzelmek', 'intenzitás', 'testi érzetek', 'helyzetek', 'jegyzet']]
     .concat(state.feelings.slice().sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1)).map((f) => [new Date(f.timestamp).toLocaleString('hu-HU'), names('emotions', f.emotionIds), f.intensity, names('sensations', f.sensationIds), names('contexts', f.contextIds), f.note]))],
+  symptoms: ['Tünetek', () => [['időpont', 'tünet', 'erősség', 'helyzetek', 'jegyzet']]
+    .concat(state.symptomEvents.slice().sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1)).map((e) => [new Date(e.timestamp).toLocaleString('hu-HU'), byId('symptoms', e.symptomId)?.name, e.intensity, names('contexts', e.contextIds), e.note]))],
   avoid: ['Mentes', () => [['időpont', 'tétel', 'mennyiség', 'helyzetek', 'jegyzet']]
     .concat(state.avoidEvents.slice().sort((a, b) => (a.timestamp < b.timestamp ? -1 : 1)).map((e) => [new Date(e.timestamp).toLocaleString('hu-HU'), byId('avoidItems', e.itemId)?.name, e.amount, names('contexts', e.contextIds), e.note]))],
 };
